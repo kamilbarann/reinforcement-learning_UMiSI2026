@@ -1,0 +1,10 @@
+[backend] PyTorch  |  urzadzenie: CPU
+py_compile: ok
+action_valid: True action=0
+loss_finite: True loss=2.006324
+last_error_squared: 1.252786
+gradients_finite: True
+num_gradients: 8
+separate_logits_shape: (1, 2)
+separate_value_shape: (1, 1)
+separate_params: 251

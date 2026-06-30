@@ -1,0 +1,93 @@
+[backend] PyTorch  |  urzadzenie: CPU
+== baseline ==
+cartpole_checkpoint_ep100.keras: mean=273.8, min=254.0, max=296.0
+cartpole_checkpoint_ep200.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep300.keras: mean=110.2, min=105.0, max=117.0
+cartpole_checkpoint_ep400.keras: mean=195.8, min=190.0, max=202.0
+cartpole_checkpoint_ep500.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep600.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep700.keras: mean=141.0, min=132.0, max=151.0
+cartpole_checkpoint_ep800.keras: mean=143.6, min=133.0, max=157.0
+cartpole_checkpoint_ep900.keras: mean=15.2, min=12.0, max=18.0
+cartpole_checkpoint_ep1000.keras: mean=484.2, min=470.0, max=491.0
+cartpole_checkpoint_ep1100.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1200.keras: mean=15.4, min=13.0, max=17.0
+cartpole_checkpoint_ep1300.keras: mean=15.8, min=13.0, max=18.0
+cartpole_checkpoint_ep1400.keras: mean=15.6, min=13.0, max=17.0
+cartpole_checkpoint_ep1500.keras: mean=22.4, min=20.0, max=25.0
+cartpole_checkpoint_ep1600.keras: mean=336.6, min=281.0, max=369.0
+cartpole_checkpoint_ep1700.keras: mean=38.0, min=9.0, max=144.0
+cartpole_checkpoint_ep1800.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1900.keras: mean=384.4, min=353.0, max=443.0
+cartpole_final.keras: mean=9.4, min=8.0, max=11.0
+best: cartpole_checkpoint_ep200.keras mean=500.0, min=500.0, max=500.0
+
+== separate_trunks ==
+cartpole_checkpoint_ep100.keras: mean=49.8, min=38.0, max=62.0
+cartpole_checkpoint_ep200.keras: mean=207.0, min=115.0, max=382.0
+cartpole_checkpoint_ep300.keras: mean=87.0, min=72.0, max=105.0
+cartpole_checkpoint_ep400.keras: mean=155.8, min=95.0, max=286.0
+cartpole_checkpoint_ep500.keras: mean=382.6, min=357.0, max=399.0
+cartpole_checkpoint_ep600.keras: mean=39.4, min=32.0, max=44.0
+cartpole_checkpoint_ep700.keras: mean=160.0, min=156.0, max=163.0
+cartpole_checkpoint_ep800.keras: mean=264.6, min=219.0, max=294.0
+cartpole_checkpoint_ep900.keras: mean=97.4, min=90.0, max=103.0
+cartpole_checkpoint_ep1000.keras: mean=222.0, min=199.0, max=233.0
+cartpole_checkpoint_ep1100.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1200.keras: mean=101.4, min=93.0, max=107.0
+cartpole_checkpoint_ep1300.keras: mean=161.6, min=115.0, max=245.0
+cartpole_checkpoint_ep1400.keras: mean=44.4, min=39.0, max=50.0
+cartpole_checkpoint_ep1500.keras: mean=405.4, min=397.0, max=413.0
+cartpole_checkpoint_ep1600.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1700.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1800.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1900.keras: mean=485.2, min=426.0, max=500.0
+cartpole_final.keras: mean=500.0, min=500.0, max=500.0
+best: cartpole_checkpoint_ep1100.keras mean=500.0, min=500.0, max=500.0
+
+== small_32_32 ==
+cartpole_checkpoint_ep100.keras: mean=13.6, min=11.0, max=17.0
+cartpole_checkpoint_ep200.keras: mean=239.6, min=220.0, max=268.0
+cartpole_checkpoint_ep300.keras: mean=256.2, min=236.0, max=283.0
+cartpole_checkpoint_ep400.keras: mean=156.6, min=151.0, max=160.0
+cartpole_checkpoint_ep500.keras: mean=133.0, min=127.0, max=136.0
+cartpole_checkpoint_ep600.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep700.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep800.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep900.keras: mean=133.0, min=130.0, max=137.0
+cartpole_checkpoint_ep1000.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1100.keras: mean=29.8, min=22.0, max=37.0
+cartpole_checkpoint_ep1200.keras: mean=37.0, min=26.0, max=49.0
+cartpole_checkpoint_ep1300.keras: mean=215.8, min=157.0, max=274.0
+cartpole_checkpoint_ep1400.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1500.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1600.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep1700.keras: mean=193.2, min=182.0, max=207.0
+cartpole_checkpoint_ep1800.keras: mean=13.0, min=11.0, max=15.0
+cartpole_checkpoint_ep1900.keras: mean=9.4, min=8.0, max=11.0
+cartpole_final.keras: mean=9.4, min=8.0, max=11.0
+best: cartpole_checkpoint_ep600.keras mean=500.0, min=500.0, max=500.0
+
+== high_lr_0_01 ==
+cartpole_checkpoint_ep100.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep200.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep300.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep400.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep500.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep600.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep700.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep800.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep900.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1000.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1100.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1200.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1300.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1400.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1500.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1600.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1700.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1800.keras: mean=9.4, min=8.0, max=10.0
+cartpole_checkpoint_ep1900.keras: mean=9.4, min=8.0, max=10.0
+cartpole_final.keras: mean=9.4, min=8.0, max=10.0
+best: cartpole_checkpoint_ep100.keras mean=9.4, min=8.0, max=10.0
+

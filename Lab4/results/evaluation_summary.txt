@@ -1,0 +1,105 @@
+[backend] PyTorch  |  urzadzenie: CPU
+EWALUACJA ZACHLANNA, 10 epizodow, seedy 0..9
+
+== cartpole baseline best checkpoint ==
+model: experiments/cartpole_baseline/cartpole_checkpoint_ep200.keras
+reward mean=500.0, std=0.0, min=500.0, max=500.0
+steps mean=500.0
+actions: lewo=2500 (50.0%), prawo=2500 (50.0%)
+
+== cartpole baseline final collapsed ==
+model: experiments/cartpole_baseline/cartpole_final.keras
+reward mean=9.4, std=0.8, min=8.0, max=11.0
+steps mean=9.4
+actions: lewo=94 (100.0%), prawo=0 (0.0%)
+
+== cartpole separate trunks final ==
+model: experiments/cartpole_separate/cartpole_final.keras
+reward mean=500.0, std=0.0, min=500.0, max=500.0
+steps mean=500.0
+actions: lewo=2500 (50.0%), prawo=2500 (50.0%)
+
+== cartpole small best checkpoint ==
+model: experiments/cartpole_small/cartpole_checkpoint_ep600.keras
+reward mean=500.0, std=0.0, min=500.0, max=500.0
+steps mean=500.0
+actions: lewo=2500 (50.0%), prawo=2500 (50.0%)
+
+== cartpole small final collapsed ==
+model: experiments/cartpole_small/cartpole_final.keras
+reward mean=9.4, std=0.8, min=8.0, max=11.0
+steps mean=9.4
+actions: lewo=94 (100.0%), prawo=0 (0.0%)
+
+== cartpole high lr final ==
+model: experiments/cartpole_high_lr/cartpole_final.keras
+reward mean=9.4, std=0.7, min=8.0, max=10.0
+steps mean=9.4
+actions: lewo=0 (0.0%), prawo=94 (100.0%)
+
+== lunar entropy final ==
+model: experiments/lunar_entropy/lunar_final.keras
+reward mean=180.5, std=88.5, min=20.1, max=277.8
+steps mean=430.5
+actions: nic=1208 (28.1%), lewy silnik boczny=1051 (24.4%), glowny silnik=1409 (32.7%), prawy silnik boczny=637 (14.8%)
+main engine states avg: y=0.668, y_dot=-0.270, angle=-0.016, left_leg=0.00, right_leg=0.00
+main engine y range: 0.000..1.512, y_dot range: -0.528..0.037
+side engines: left_action=1051, right_action=637
+side engine avg: angle=-0.032, angular_vel=0.000, x=0.086, x_dot=0.028
+
+== lunar entropy solved ==
+model: experiments/lunar_entropy/lunar_solved_ep2504.keras
+reward mean=180.5, std=88.5, min=20.1, max=277.8
+steps mean=430.5
+actions: nic=1208 (28.1%), lewy silnik boczny=1051 (24.4%), glowny silnik=1409 (32.7%), prawy silnik boczny=637 (14.8%)
+main engine states avg: y=0.668, y_dot=-0.270, angle=-0.016, left_leg=0.00, right_leg=0.00
+main engine y range: 0.000..1.512, y_dot range: -0.528..0.037
+side engines: left_action=1051, right_action=637
+side engine avg: angle=-0.032, angular_vel=0.000, x=0.086, x_dot=0.028
+
+== lunar no entropy final ==
+model: experiments/lunar_no_entropy/lunar_final.keras
+reward mean=255.4, std=28.5, min=201.6, max=302.8
+steps mean=328.1
+actions: nic=543 (16.5%), lewy silnik boczny=540 (16.5%), glowny silnik=1426 (43.5%), prawy silnik boczny=772 (23.5%)
+main engine states avg: y=0.488, y_dot=-0.271, angle=-0.017, left_leg=0.00, right_leg=0.00
+main engine y range: -0.001..1.493, y_dot range: -0.634..-0.021
+side engines: left_action=540, right_action=772
+side engine avg: angle=-0.050, angular_vel=-0.015, x=0.031, x_dot=-0.002
+
+== lunar no entropy solved ==
+model: experiments/lunar_no_entropy/lunar_solved_ep2380.keras
+reward mean=255.4, std=28.5, min=201.6, max=302.8
+steps mean=328.1
+actions: nic=543 (16.5%), lewy silnik boczny=540 (16.5%), glowny silnik=1426 (43.5%), prawy silnik boczny=772 (23.5%)
+main engine states avg: y=0.488, y_dot=-0.271, angle=-0.017, left_leg=0.00, right_leg=0.00
+main engine y range: -0.001..1.493, y_dot range: -0.634..-0.021
+side engines: left_action=540, right_action=772
+side engine avg: angle=-0.050, angular_vel=-0.015, x=0.031, x_dot=-0.002
+
+PROBE STANOW
+
+== PROBE: CartPole baseline best checkpoint ==
+model: experiments/cartpole_baseline/cartpole_checkpoint_ep200.keras
+kijek pionowy, predkosci zero: V=83.489, lewo=0.699, prawo=0.301, greedy=lewo
+kijek szybko przechyla sie w prawo: V=42.826, lewo=0.000, prawo=1.000, greedy=prawo
+wagonik blisko prawej krawedzi: V=52.637, lewo=0.001, prawo=0.999, greedy=prawo
+
+== PROBE: CartPole separate trunks final ==
+model: experiments/cartpole_separate/cartpole_final.keras
+kijek pionowy, predkosci zero: V=87.900, lewo=0.888, prawo=0.112, greedy=lewo
+kijek szybko przechyla sie w prawo: V=17.455, lewo=0.000, prawo=1.000, greedy=prawo
+wagonik blisko prawej krawedzi: V=59.290, lewo=1.000, prawo=0.000, greedy=lewo
+
+== PROBE: Lunar entropy final ==
+model: experiments/lunar_entropy/lunar_final.keras
+tuż przed ladowaniem, nogi dotykaja podloza: V=57.756, nic=1.000, lewy silnik boczny=0.000, glowny silnik=0.000, prawy silnik boczny=0.000, greedy=nic
+silne przechylenie w prawo: V=63.355, nic=0.000, lewy silnik boczny=0.000, glowny silnik=0.012, prawy silnik boczny=0.988, greedy=prawy silnik boczny
+korekta przechylu w lewo: V=40.373, nic=0.000, lewy silnik boczny=1.000, glowny silnik=0.000, prawy silnik boczny=0.000, greedy=lewy silnik boczny
+
+== PROBE: Lunar no entropy final ==
+model: experiments/lunar_no_entropy/lunar_final.keras
+tuż przed ladowaniem, nogi dotykaja podloza: V=67.214, nic=1.000, lewy silnik boczny=0.000, glowny silnik=0.000, prawy silnik boczny=0.000, greedy=nic
+silne przechylenie w prawo: V=81.408, nic=0.000, lewy silnik boczny=0.000, glowny silnik=0.000, prawy silnik boczny=1.000, greedy=prawy silnik boczny
+korekta przechylu w lewo: V=45.606, nic=0.000, lewy silnik boczny=1.000, glowny silnik=0.000, prawy silnik boczny=0.000, greedy=lewy silnik boczny
+

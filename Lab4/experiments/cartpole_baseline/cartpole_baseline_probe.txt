@@ -1,0 +1,18 @@
+[backend] PyTorch  |  urzadzenie: CPU
+Ocena zachlanna checkpointow CartPole, 10 epizodow na model
+cartpole_checkpoint_ep100.keras: mean=276.5, min=254.0, max=296.0
+cartpole_checkpoint_ep200.keras: mean=500.0, min=500.0, max=500.0
+cartpole_checkpoint_ep300.keras: mean=111.0, min=105.0, max=117.0
+cartpole_checkpoint_ep400.keras: mean=195.1, min=189.0, max=203.0
+cartpole_checkpoint_ep500.keras: mean=500.0, min=500.0, max=500.0
+cartpole_final.keras: mean=9.4, min=8.0, max=11.0
+
+Probe krytyka i polityki dla cartpole_checkpoint_ep200.keras
+pionowy kijek, zerowe predkosci: V=83.489, p_left=0.699, p_right=0.301, greedy_action=0
+kijek szybko przechyla sie w prawo: V=38.705, p_left=0.000, p_right=1.000, greedy_action=1
+wagonik blisko prawej krawedzi: V=51.766, p_left=0.000, p_right=1.000, greedy_action=1
+
+Probe krytyka i polityki dla cartpole_final.keras
+pionowy kijek, zerowe predkosci: V=-24.250, p_left=1.000, p_right=0.000, greedy_action=0
+kijek szybko przechyla sie w prawo: V=-16.439, p_left=0.000, p_right=1.000, greedy_action=1
+wagonik blisko prawej krawedzi: V=-16.759, p_left=1.000, p_right=0.000, greedy_action=0

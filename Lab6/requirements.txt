@@ -1,0 +1,15 @@
+# swig musi byc zainstalowany przed gymnasium[box2d]:
+#   uv pip install swig
+#   uv pip install -r requirements.txt
+swig==4.4.1
+gymnasium[box2d]==1.2.3
+stable-baselines3==2.8.0
+minari[all]==0.5.3
+# wersja nanodt z PyPI (0.1.0) nie obsluguje dyskretnych akcji, dlatego z GitHuba
+nanodt @ git+https://github.com/lubiluk/nanoDT.git@17aa99c52dc207171b329ccc619b01ba614d1518
+torch==2.12.0
+numpy==2.4.6
+matplotlib==3.10.9
+tensorboard==2.20.0
+tqdm==4.68.2
+rich==14.3.2

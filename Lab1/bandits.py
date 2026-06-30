@@ -71,6 +71,91 @@ class TopHitBandit(KArmedBandit):
         thumb_up_probability = self.potential_hits[arm]
         return 1.0 if random.random() <= thumb_up_probability else 0.0
 
+    def expected_rewards(self) -> dict[str, float]:
+        return dict(self.potential_hits)
+
+
+def make_random_bernoulli_bandit(k: int = 5) -> TopHitBandit:
+    arm_names = [f"arm_{i}" for i in range(k)]
+    probs = {name: random.random() for name in arm_names}
+    return TopHitBandit(probs)
+
+
+class PlaylistBandit(KArmedBandit):
+    """Bandit kaskadowy: nagroda to liczba utworow przesluchanych z playlisty przed pierwszym pominieciem."""
+
+    def __init__(
+        self,
+        n_songs: int = 50,
+        n_playlists: int = 200,
+        playlist_length: int = 10,
+        song_probs: list[float] | None = None,
+    ):
+        self.n_songs = n_songs
+        self.playlist_length = playlist_length
+        if song_probs is None:
+            song_probs = [random.random() for _ in range(n_songs)]
+        self.song_probs: list[float] = list(song_probs)
+        self.playlists: list[list[int]] = [
+            random.sample(range(n_songs), playlist_length) for _ in range(n_playlists)
+        ]
+
+    def arms(self) -> list[str]:
+        return [f"playlist_{i}" for i in range(len(self.playlists))]
+
+    def _index(self, arm: str) -> int:
+        return int(arm.removeprefix("playlist_"))
+
+    def playlist_compositions(self) -> dict[str, list[int]]:
+        return {
+            f"playlist_{i}": list(playlist) for i, playlist in enumerate(self.playlists)
+        }
+
+    def reward(self, arm: str) -> float:
+        playlist = self.playlists[self._index(arm)]
+        count = 0
+        for song_idx in playlist:
+            if random.random() <= self.song_probs[song_idx]:
+                count += 1
+            else:
+                break
+        return float(count)
+
+    def expected_rewards(self) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for i, playlist in enumerate(self.playlists):
+            cumulative = 1.0
+            expected = 0.0
+            for song_idx in playlist:
+                cumulative *= self.song_probs[song_idx]
+                expected += cumulative
+            out[f"playlist_{i}"] = expected
+        return out
+
+
+class NonStationaryBernoulliBandit(KArmedBandit):
+    """Bandit Bernoulliego, ktorego prawdopodobienstwa dryfuja w czasie
+    (random walk z krokiem ~ N(0, drift_std)). Po kazdym kroku p_a sa
+    przycinane do [0, 1]."""
+
+    def __init__(self, initial_probs: dict[str, float], drift_std: float = 0.01):
+        self.probs: dict[str, float] = dict(initial_probs)
+        self.drift_std: float = drift_std
+
+    def arms(self) -> list[str]:
+        return list(self.probs)
+
+    def reward(self, arm: str) -> float:
+        r = 1.0 if random.random() <= self.probs[arm] else 0.0
+        for a in self.probs:
+            self.probs[a] = float(
+                np.clip(self.probs[a] + np.random.normal(0.0, self.drift_std), 0.0, 1.0)
+            )
+        return r
+
+    def expected_rewards(self) -> dict[str, float]:
+        return dict(self.probs)
+
 
 class RandomLearner(BanditLearner):
     def __init__(self):
@@ -114,12 +199,6 @@ class ExploreThenCommitLearner(BaseValueLearner):
         self.name = f"Explore-Then-Commit (m={m})"
         self.color = "tab:blue"
 
-        self.arms: list[str] = []
-        self.t = 0
-        self.exploration_steps = 0
-        self.counts: dict[str, int] = {}
-        self.values: dict[str, float] = {}
-
     def reset(self, arms: list[str], time_steps: int):
         super().reset(arms, time_steps)
         self.exploration_steps = self.m * len(arms)
@@ -128,16 +207,7 @@ class ExploreThenCommitLearner(BaseValueLearner):
         if self.t < self.exploration_steps:
             arm_index = self.t % len(self.arms)
             return self.arms[arm_index]
-
-        best_value = max(self.values.values())
-        best_arms = [arm for arm, value in self.values.items() if value == best_value]
-        return random.choice(best_arms)
-
-    def acknowledge_reward(self, arm: str, reward: float) -> None:
-        self.counts[arm] += 1
-        n = self.counts[arm]
-        self.values[arm] += (reward - self.values[arm]) / n
-        self.t += 1
+        return self._random_argmax(self.values)
 
 
 class GreedyLearner(BaseValueLearner):
@@ -153,16 +223,35 @@ class GreedyLearner(BaseValueLearner):
             self.color = "gold"
 
     def reset(self, arms: list[str], time_steps: int):
-        self.arms = arms
-        self.time_steps = time_steps
-        self.t = 0
-        self.counts = {arm: 0 for arm in arms}
+        super().reset(arms, time_steps)
         self.values = {arm: self.initial_value for arm in arms}
 
     def pick_arm(self) -> str:
         if random.random() < self.epsilon:
             return random.choice(self.arms)
         return self._random_argmax(self.values)
+
+
+class ExpAvgGreedyLearner(BaseValueLearner):
+    """Greedy z wykladnicza srednia wazona (constant step-size alpha).
+    Pozwala 'zapominac' stare obserwacje - dziala lepiej w problemach
+    niestacjonarnych. eps > 0 dodaje epsilon-greedy eksploracje."""
+
+    def __init__(self, alpha: float, epsilon: float = 0.1):
+        self.alpha = alpha
+        self.epsilon = epsilon
+        self.name = f"ExpAvgGreedy alpha={alpha}, eps={epsilon}"
+        self.color = "tab:cyan"
+
+    def pick_arm(self) -> str:
+        if random.random() < self.epsilon:
+            return random.choice(self.arms)
+        return self._random_argmax(self.values)
+
+    def acknowledge_reward(self, arm: str, reward: float) -> None:
+        self.counts[arm] += 1
+        self.values[arm] += self.alpha * (reward - self.values[arm])
+        self.t += 1
 
 
 class UCB1Learner(BaseValueLearner):
@@ -262,53 +351,186 @@ class ThompsonSamplingLearner(BanditLearner):
         self.beta_params[arm] += 1.0 - reward
 
 
+class BasePlaylistAwareLearner(BanditLearner):
+    """Wspolna baza dla algorytmow playlist-aware: uczy sie wartosci na poziomie utworow, nie calych playlist."""
+
+    def __init__(
+        self,
+        playlist_compositions: dict[str, list[int]],
+        initial_song_value: float = 0.5,
+    ):
+        self.playlist_compositions = {
+            arm: list(songs) for arm, songs in playlist_compositions.items()
+        }
+        self.initial_song_value = initial_song_value
+        self.song_ids = sorted(
+            {song for songs in self.playlist_compositions.values() for song in songs}
+        )
+
+    def reset(self, arms: list[str], time_steps: int):
+        missing = [arm for arm in arms if arm not in self.playlist_compositions]
+        if missing:
+            raise ValueError(f"Missing playlist compositions for arms: {missing}")
+
+        self.arms = arms
+        self.time_steps = time_steps
+        self.t = 0
+        self.song_to_index = {song: i for i, song in enumerate(self.song_ids)}
+        self.playlist_song_indices = np.array(
+            [
+                [self.song_to_index[song] for song in self.playlist_compositions[arm]]
+                for arm in arms
+            ],
+            dtype=int,
+        )
+        self.song_count_array = np.zeros(len(self.song_ids), dtype=float)
+        self.song_value_array = np.full(
+            len(self.song_ids), self.initial_song_value, dtype=float
+        )
+
+    def _random_argmax_array(self, scores: np.ndarray) -> str:
+        best_value = np.max(scores)
+        best_indices = np.flatnonzero(scores == best_value)
+        return self.arms[int(np.random.choice(best_indices))]
+
+    def _playlist_scores_from_probabilities(
+        self, song_probabilities: np.ndarray
+    ) -> np.ndarray:
+        playlist_probabilities = song_probabilities[self.playlist_song_indices]
+        survival_probabilities = np.cumprod(playlist_probabilities, axis=1)
+        return np.sum(survival_probabilities, axis=1)
+
+    def _update_song(self, song: int, outcome: float) -> None:
+        idx = self.song_to_index[song]
+        self.song_count_array[idx] += 1.0
+        n = self.song_count_array[idx]
+        self.song_value_array[idx] += (outcome - self.song_value_array[idx]) / n
+
+    def acknowledge_reward(self, arm: str, reward: float) -> None:
+        playlist = self.playlist_compositions[arm]
+        listened_count = min(int(reward), len(playlist))
+
+        for song in playlist[:listened_count]:
+            self._update_song(song, 1.0)
+
+        if listened_count < len(playlist):
+            self._update_song(playlist[listened_count], 0.0)
+
+        self.t += 1
+
+
+class PlaylistEpsilonGreedyLearner(BasePlaylistAwareLearner):
+    def __init__(
+        self,
+        playlist_compositions: dict[str, list[int]],
+        epsilon: float = 0.1,
+        initial_song_value: float = 0.5,
+    ):
+        super().__init__(playlist_compositions, initial_song_value)
+        self.epsilon = epsilon
+        self.name = f"Playlist eps-greedy eps={epsilon}"
+        self.color = "tab:pink"
+
+    def pick_arm(self) -> str:
+        if random.random() < self.epsilon:
+            return random.choice(self.arms)
+
+        scores = self._playlist_scores_from_probabilities(self.song_value_array)
+        return self._random_argmax_array(scores)
+
+
+class PlaylistUCBLearner(BasePlaylistAwareLearner):
+    def __init__(
+        self,
+        playlist_compositions: dict[str, list[int]],
+        c: float = 1.0,
+        initial_song_value: float = 0.5,
+    ):
+        super().__init__(playlist_compositions, initial_song_value)
+        self.c = c
+        self.name = f"Playlist UCB c={c}"
+        self.color = "tab:olive"
+
+    def _optimistic_song_probabilities(self) -> np.ndarray:
+        probabilities = np.ones_like(self.song_value_array)
+        tried = self.song_count_array > 0
+        bonuses = self.c * np.sqrt(np.log(self.t + 1.0) / self.song_count_array[tried])
+        probabilities[tried] = np.minimum(1.0, self.song_value_array[tried] + bonuses)
+        return probabilities
+
+    def pick_arm(self) -> str:
+        scores = self._playlist_scores_from_probabilities(
+            self._optimistic_song_probabilities()
+        )
+        return self._random_argmax_array(scores)
+
+
 TIME_STEPS = 1000
 TRIALS_PER_LEARNER = 50
+RANDOM_SEED = 42
 
 
-def evaluate_learner(learner: BanditLearner) -> None:
-    runs_results = []
-    for _ in range(TRIALS_PER_LEARNER):
-        bandit = TopHitBandit(POTENTIAL_HITS)
-        problem = BanditProblem(time_steps=TIME_STEPS, bandit=bandit, learner=learner)
+def seed_everything(seed: int = RANDOM_SEED) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+
+
+def run_trials(
+    learner: BanditLearner,
+    bandit_factory,
+    time_steps: int = TIME_STEPS,
+    trials: int = TRIALS_PER_LEARNER,
+) -> np.ndarray:
+    runs = []
+    for _ in range(trials):
+        bandit = bandit_factory()
+        problem = BanditProblem(time_steps=time_steps, bandit=bandit, learner=learner)
         rewards = problem.run()
-        accumulated_rewards = list(accumulate(rewards))
-        runs_results.append(accumulated_rewards)
+        runs.append(list(accumulate(rewards)))
+    return np.array(runs)
 
-    runs_results = np.array(runs_results)
-    mean_accumulated_rewards = np.mean(runs_results, axis=0)
-    std_accumulated_rewards = np.std(runs_results, axis=0)
-    plt.plot(mean_accumulated_rewards, label=learner.name, color=learner.color)
+
+def run_trials_regret(
+    learner: BanditLearner,
+    bandit_factory,
+    time_steps: int = TIME_STEPS,
+    trials: int = TRIALS_PER_LEARNER,
+) -> np.ndarray:
+    """Jak run_trials, ale zwraca skumulowany pseudo-regret (mu* - mu(A_t)) zamiast nagrody."""
+    runs = []
+    for _ in range(trials):
+        bandit = bandit_factory()
+        problem = BanditProblem(time_steps=time_steps, bandit=bandit, learner=learner)
+        regrets = []
+        cumulative = 0.0
+        for _ in range(time_steps):
+            expected = problem.bandit.expected_rewards()
+            mu_star = max(expected.values())
+            arm = problem.learner.pick_arm()
+            cumulative += mu_star - expected[arm]
+            reward = problem.bandit.reward(arm)
+            problem.learner.acknowledge_reward(arm, reward)
+            regrets.append(cumulative)
+        runs.append(regrets)
+    return np.array(runs)
+
+
+def evaluate_learner(
+    learner: BanditLearner,
+    bandit_factory=lambda: TopHitBandit(POTENTIAL_HITS),
+    time_steps: int = TIME_STEPS,
+    trials: int = TRIALS_PER_LEARNER,
+) -> tuple[float, float]:
+    """Rysuje skumulowana nagrode learnera i zwraca jej koncowa srednia oraz odchylenie."""
+    runs = run_trials(learner, bandit_factory, time_steps, trials)
+    mean = np.mean(runs, axis=0)
+    std = np.std(runs, axis=0)
+    plt.plot(mean, label=learner.name, color=learner.color, linewidth=1.5)
     plt.fill_between(
-        range(len(mean_accumulated_rewards)),
-        mean_accumulated_rewards - std_accumulated_rewards,
-        mean_accumulated_rewards + std_accumulated_rewards,
+        range(len(mean)),
+        mean - std,
+        mean + std,
         color=learner.color,
-        alpha=0.2,
+        alpha=0.12,
     )
-
-
-def main():
-    learners = [
-        RandomLearner(),
-        ExploreThenCommitLearner(m=50),
-        GreedyLearner(epsilon=0.0),
-        GreedyLearner(epsilon=0.1),
-        GreedyLearner(epsilon=0.0, initial_value=1.0),
-        UCB1Learner(c=2.0),
-        GradientBanditLearner(alpha=0.1),
-        ThompsonSamplingLearner(),
-    ]
-    for learner in learners:
-        evaluate_learner(learner)
-
-    plt.xlabel("Czas")
-    plt.ylabel("Suma uzyskanych nagród")
-    plt.xlim(0, TIME_STEPS)
-    plt.ylim(0, TIME_STEPS)
-    plt.legend()
-    plt.show()
-
-
-if __name__ == "__main__":
-    main()
+    return float(mean[-1]), float(std[-1])
