@@ -8,6 +8,7 @@ __pycache__/
 .venv-*/
 venv/
 .uv-cache/
+.matplotlib-cache/
 
 # IDE
 .vscode/
@@ -25,7 +26,8 @@ runs/
 *.ckpt
 *.pth
 
-# Large datasets — download separately (see lab READMEs)
+# Large datasets and local Minari runs
+Lab6/.minari-run/
 *.hdf5
 *.h5
 *.arrow
