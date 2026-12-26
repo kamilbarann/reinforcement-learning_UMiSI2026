@@ -1,0 +1,8 @@
+policy_a,policy_b,episodes,mean_a_minus_b,ci95_low,ci95_high,a_wins,ties
+dt_expert,bc_expert,100,-0.42,-1.99,0.61,51,0
+dt_expert,ppo_expert,100,-0.36,-1.90,0.66,51,0
+bc_expert,ppo_expert,100,0.06,-0.42,0.53,45,1
+dt_medium,bc_medium,100,2.99,-14.51,20.83,60,0
+dt_medium,ppo_medium_stochastic,100,32.28,12.98,50.42,65,0
+bc_medium,ppo_medium_stochastic,100,29.29,8.93,48.68,72,0
+ppo_medium_deterministic,ppo_medium_stochastic,100,17.92,-5.38,39.98,73,0

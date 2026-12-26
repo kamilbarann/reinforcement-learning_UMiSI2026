@@ -1,0 +1,8 @@
+policy,episodes,mean,median,std,below_zero,at_least_200
+ppo_expert,100,264.78,264.24,20.93,0,100
+bc_expert,100,264.84,264.86,20.62,0,100
+dt_expert,100,264.42,265.08,21.19,0,100
+ppo_medium_stochastic,100,96.75,112.76,59.71,4,3
+ppo_medium_deterministic,100,114.67,151.09,118.45,19,29
+bc_medium,100,126.04,155.12,92.98,15,23
+dt_medium,100,129.03,144.77,80.95,9,19
