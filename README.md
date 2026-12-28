@@ -4,13 +4,15 @@ Seven labs from the Reinforcement Learning course at AGH explore how agents lear
 
 [All seven labs](#labs) · [LunarLander rollouts](#actor-critic-rollouts) · [Rebuild the results](#rebuild-the-results)
 
-## Can an offline policy outperform its demonstrator?
+## Offline learning on LunarLander
 
 In [Lab 6](Lab6/README.md), a PPO agent generated two sets of 500 LunarLander demonstrations. Behavioral cloning (BC) and a Decision Transformer (DT) trained on each set. All seven policy configurations were evaluated on the same 100 environment seeds.
 
-![Episode returns for seven LunarLander policies. Expert policies cluster near 265. Medium policies have much more variable returns.](results/lunarlander.png)
+![Returns for seven LunarLander policies. The expert demonstrator and the two policies trained on its data average about 265. The medium group shows much more variation.](Lab6/plots/policy_comparison.png)
 
-With **expert demonstrations**, PPO, BC and DT all averaged between 264 and 265. Every episode reached a return of at least 200. The chart’s last two columns count episodes below zero and at or above 200.
+*The [Lab 6 plot](Lab6/report_plots.py) shows average return with one standard deviation over 100 episodes. The horizontal reference line at 200 marks a successful return.*
+
+The **expert PPO policy** averaged 264.78. BC and DT trained on its demonstrations averaged 264.84 and 264.42, respectively. Every episode reached a return of at least 200.
 
 With **medium demonstrations**, DT averaged **129.03**, ahead of the stochastic PPO demonstrator at **96.75**. BC averaged **126.04**. DT beat BC on 60 of 100 seeds, but the paired 95% bootstrap interval for the mean difference spans **−14.51 to +20.83**. These runs give no clear winner between the two offline methods.
 
@@ -41,7 +43,7 @@ Each GIF shows one episode. The [means](Lab4/results/evaluation_summary.txt) cov
 
 ## Rebuild the results
 
-The [report script](scripts/lunarlander.py) reads saved Lab 6 returns and regenerates the chart and two CSVs. It requires no simulator, checkpoint or training dataset. Run these commands from the repository root in a macOS or Linux shell.
+The [report script](scripts/lunarlander.py) reads saved Lab 6 returns and regenerates the individual return plot and both CSV files. It requires no simulator, checkpoint or training dataset. Run these commands from the repository root in a macOS or Linux shell.
 
 ```bash
 python -m venv .venv
